@@ -1,34 +1,98 @@
 
-#' Apply fluorescence compensation and rename channels
+#' Apply fluorescence compensation and rename FCS channels
 #'
-#' Reads an FCS file, applies fluorescence compensation using the
-#' spillover matrix stored in the file metadata, and renames channels
-#' according to a mapping provided in a settings Excel file.
+#' Reads an FCS file, applies a custom matrix from the settings workbook
+#' or the spillover matrix embedded in the FCS file, and renames channels
+#' according to the workbook's channel mappings.
 #'
-#' @param fcs_file Path to the input FCS file.
-#' @param setting_file Excel file containing channel naming information.
-#'   The sheet \code{"Channels"} must define columns
-#'   \code{Naming_in_data} and \code{Channel}.
-#' @param spill_key Keyword name used to retrieve the spillover matrix
-#'   from the FCS file metadata.
+#' @param fcs_file Character scalar. Path to the input FCS file.
+#' @param setting_file Character scalar. Path to an Excel workbook with
+#'   a \code{"Channels"} worksheet containing \code{Naming_in_data} and
+#'   \code{Channel} columns. An optional \code{"Compensation"} worksheet
+#'   contains the custom matrix, with column names in the first row and
+#'   row names in the first column.
 #'
 #' @details
-#' Channel renaming is performed by exact matching of channel names in
-#' the FCS file to entries in the \code{Naming_in_data} column of the
-#' settings file. Channels without a unique match are left unchanged.
+#' Exactly one FCS keyword name must contain uppercase \code{"SPILL"}.
+#' Zero or multiple matches cause an error, including when a custom
+#' matrix is available, because its channels are compared with those of
+#' the embedded spillover matrix.
 #'
-#' @return
-#' A compensated \code{flowFrame} with updated channel names.
+#' If the compensation worksheet cannot be read, the embedded matrix
+#' is used. If the custom matrix's column-name set differs from the FCS
+#' spillover channel set, a warning is issued and the embedded matrix is
+#' used. Otherwise, the custom matrix is reordered by the FCS spillover
+#' channel names and passed to compensation. Supply a numeric square
+#' matrix with matching, unique row and column names. Other malformed
+#' matrices may raise errors rather than fall back to the embedded matrix.
 #'
+#' Renaming is performed after compensation using anchored regular
+#' expressions constructed from \code{Naming_in_data}; \code{"|"} can
+#' separate alternative channel names. A channel is renamed only when
+#' exactly one mapping row matches. Otherwise, its original name is kept.
+#'
+#' @return A compensated \code{flowFrame} with updated channel names.
 #' @export
+
 compensation_and_renaming <- function(fcs_file,
-                                      setting_file,
-                                      spill_key = "$SPILLOVER")
+                                      setting_file)
 {
   ff_data <- flowCore::read.FCS(fcs_file)
+  kw <- flowCore::keyword(ff_data)
 
-  spill <- flowCore::keyword(ff_data)[[spill_key]]
-  comp <- flowCore::compensation(spill)
+  spill_key <- grep("SPILL", names(kw), value = TRUE)
+
+  if (length(spill_key) == 1) {
+    spill <- kw[[spill_key]]
+  } else if (length(spill_key) > 1) {
+    stop("More than one possible spillover matrix keywords found: ", paste(spill_key, collapse = ", "))
+  } else {
+    stop("No spillover matrix found in FCS keywords.")
+  }
+
+  fluor_channels <- colnames(spill)
+
+  custom_comp <- FALSE
+
+  comp_raw <- tryCatch(
+    openxlsx::read.xlsx(setting_file, sheet = "Compensation", colNames = FALSE),
+    error = function(e) NULL
+  )
+
+  if (!is.null(comp_raw)) {
+
+    true_colnames <- as.character(unlist(comp_raw[1, -1]))
+    true_rownames <- as.character(unlist(comp_raw[-1, 1]))
+
+    comp_mat <- as.matrix(comp_raw[-1, -1])
+    storage.mode(comp_mat) <- "numeric"
+
+    colnames(comp_mat) <- true_colnames
+    rownames(comp_mat) <- true_rownames
+
+    # ---- Check channel names ----
+    comp_channels <- colnames(comp_mat)
+
+    if (setequal(fluor_channels, comp_channels)) {
+      comp_mat <- comp_mat[fluor_channels, fluor_channels]
+      comp <- flowCore::compensation(comp_mat)
+      custom_comp <- TRUE
+    } else {
+
+      warning(
+        "Custom compensation sheet found but channel names do not match FCS.\n",
+        "Using FCS spill instead.\n",
+        "In comp only: ", paste(setdiff(comp_channels, fluor_channels), collapse=", "), "\n",
+        "In FCS only: ", paste(setdiff(fluor_channels, comp_channels), collapse=", ")
+      )
+    }
+  }
+
+  if (!custom_comp) {
+
+    comp <- flowCore::compensation(spill)
+  }
+
   ff_comp <- flowCore::compensate(ff_data, comp)
 
   current_names <- flowCore::colnames(flowCore::exprs(ff_comp))
@@ -50,6 +114,7 @@ compensation_and_renaming <- function(fcs_file,
 
   return(ff_comp)
 }
+
 
 
 

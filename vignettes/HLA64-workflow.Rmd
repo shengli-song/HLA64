@@ -53,6 +53,7 @@ HLA64::process_ctrl(
   sample_folder = file.path(experiment_folder, "rAbs"),
   ctrl_file = file.path(experiment_folder, "rAbs", "hIgG1K_A12_A12.fcs"),
   channel_info_file = file.path(experiment_folder, "rAbs", "_channel_info.xlsx"),
+  compensation_file = file.path(experiment_folder, "rAbs", "Compensation.csv"),
   binding_ch = "PE",
   fsc_cutoff_0 = 20000,
   fsc_cutoff_1 = 60000,
@@ -100,6 +101,7 @@ HLA64::process_samples_against_ctrl(
   ctrl_file = file.path(experiment_folder, "rAbs", "hIgG1K_A12_A12.fcs"),
   sample_folder = file.path(experiment_folder, "rAbs"),
   channel_info_file = file.path(experiment_folder, "rAbs", "_channel_info.xlsx"),
+  compensation_file = file.path(experiment_folder, "rAbs", "Compensation.csv"),
   name_map_file = file.path(experiment_folder, "rAbs", "_name_map.xlsx"),
   binding_ch = "PE",
   fsc_cutoff_0 = 20000,
@@ -126,6 +128,7 @@ HLA64::process_one_batch(
   ctrl_file = file.path(experiment_folder, "rAbs", "hIgG1K_A12_A12.fcs"),
   ctrl_type = "negative",
   channel_info_file = file.path(experiment_folder, "rAbs", "_channel_info.xlsx"),
+  compensation_file = file.path(experiment_folder, "rAbs", "Compensation.csv"),
   name_map_file = file.path(experiment_folder, "rAbs", "_name_map.xlsx"),
   binding_ch = "PE",
   fsc_cutoff_0 = 20000,
@@ -161,6 +164,7 @@ HLA64::process_one_batch(
   ctrl_file = file.path(experiment_folder, "RefAbs", "hIgG1K_A3_A03.fcs"),
   ctrl_type = "gating",
   channel_info_file = file.path(experiment_folder, "RefAbs", "_channel_info.xlsx"),
+  compensation_file = file.path(experiment_folder, "RefAbs", "Compensation_RefAbs.csv"),
   name_map_file = file.path(experiment_folder, "RefAbs", "_name_map.xlsx"),
   binding_ch = "PE",
   fsc_cutoff_0 = 20000,
@@ -199,6 +203,7 @@ HLA64::process_batches(
   experiment_folder = experiment_folder,
   batch_info_file = file.path(experiment_folder, "_batch_info.xlsx"),
   channel_info_file = file.path(experiment_folder, "_channel_info.xlsx"),
+  compensation_file = "",
   binding_ch = "PE",
   fsc_cutoff_0 = 20000,
   fsc_cutoff_1 = 60000,
@@ -221,6 +226,7 @@ HLA64::process_batches_parallel(
   experiment_folder = experiment_folder,
   batch_info_file = file.path(experiment_folder, "_batch_info.xlsx"),
   channel_info_file = file.path(experiment_folder, "_channel_info.xlsx"),
+  compensation_file = "",
   binding_ch = "PE",
   fsc_cutoff_0 = 20000,
   fsc_cutoff_1 = 60000,
@@ -258,11 +264,10 @@ HLA64::collect_binding_info(
 > Then open the Excel file:
 > - `file.path(experiment_folder, "_Binding_PE", "_HLA64_test_binding_info_PE.xlsx")`
 >
-> and:
-> 1. Duplicate the sheet named `binding_logic_0`  
-> 2. Rename the duplicated sheet to `binding_logic`  
-> 3. Manually correct any misassigned binding/non-binding calls  
-> 4. Save and exit the Excel file  
+> and: 1. Select spreadsheet `binding_logic`  
+> 2. Manually correct any misassigned binding/non-binding calls  
+> 3. Save and exit the Excel file  
+> Note: Keep the spreadsheet `binding_logic_0` unmodified for record keeping  
 
 ```{r mode-h-process-binding-samples, eval=FALSE}
 HLA64::process_binding_samples(

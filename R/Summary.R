@@ -1,29 +1,32 @@
 
-#' Collect Binding Information Across Batches
+#' Collect binding information across batches
 #'
-#' Aggregates binding logic, sample metadata, and plots from multiple batches into a
-#' central folder for downstream analysis.
+#' Collects binding logic, batch metadata, FCS files, settings, and plots
+#' in a central folder for review and subsequent binding-summary plots.
 #'
-#' @param experiment_folder Character. Path to the root folder containing batch subfolders.
-#' @param batch_info_file Character. Excel file containing batch metadata (columns: batch, ctrl_file, ctrl_type).
-#' @param binding_ch Character. Name of the binding channel to collect (default `"PE"`).
-#'
-#' @return
-#' Invisibly returns `NULL`. All collected information is saved in a folder named
-#' `_Binding_<binding_ch>` within the `experiment_folder`, including:
-#' \itemize{
-#'   \item Batch-level binding logic (Excel sheet `binding_logic_0`),
-#'   \item Sample-batch mapping (`sample_batch`),
-#'   \item Batch-specific plots and settings.
-#' }
+#' @param experiment_folder Character scalar. Path to the experiment
+#'   folder containing batch subfolders.
+#' @param batch_info_file Character scalar. Path to the batch metadata
+#'   workbook, with columns \code{batch}, \code{ctrl_file}, and
+#'   \code{ctrl_type}.
+#' @param binding_ch Character scalar. Binding channel. Default is
+#'   \code{"PE"}.
 #'
 #' @details
-#' - Copies `_binding_*.pdf` or `_*.pdf` plots from each batch into a centralized binding folder.
-#' - Copies batch-specific settings files to the central folder.
-#' - Merges binding logic across batches by barcode and allele columns.
-#' - Generates an Excel file `_binding_info_<binding_ch>.xlsx` containing all relevant information.
-#' - The `binding_logic_0` sheet should be manually reviewed and corrected before further processing.
+#' Outputs are collected in \code{_Binding_<binding_ch>} within the
+#' experiment folder. The workbook is named
+#' \code{_<experiment>_binding_info_<binding_ch>.xlsx}, where
+#' \code{<experiment>} is the experiment folder's basename.
 #'
+#' The workbook contains \code{batch_info}, \code{sample_batch},
+#' \code{binding_logic_0}, and \code{binding_logic} worksheets.
+#' The two logic worksheets initially contain the same data. Retain
+#' \code{binding_logic_0} as the original copy and review or correct
+#' \code{binding_logic} for downstream processing. Rerunning this
+#' function overwrites the workbook, including any manual corrections.
+#'
+#' @return Invisibly returns \code{NULL}. Collected files are written
+#'   to the binding folder.
 #' @export
 
 collect_binding_info <- function(experiment_folder,
@@ -103,8 +106,9 @@ collect_binding_info <- function(experiment_folder,
 
   wb <- add_or_rewrite_worksheet(wb, "batch_info", batch_info)
   # Worksheet "binding_logic_0" should be manually corrected before further processing
-  wb <- add_or_rewrite_worksheet(wb, "binding_logic_0", binding_logic)
+  wb <- add_or_rewrite_worksheet(wb, "binding_logic_0", binding_logic)     # original data as backup
   wb <- add_or_rewrite_worksheet(wb, "sample_batch", binding_samples)
+  wb <- add_or_rewrite_worksheet(wb, "binding_logic", binding_logic)       # working datasheet for next step
 
   openxlsx::saveWorkbook(wb, binding_info_file, overwrite = TRUE)
 
@@ -114,33 +118,45 @@ collect_binding_info <- function(experiment_folder,
 
 
 
-#' Sort Binding Samples by Pattern
+#' Process binding samples and export combined PDF plots
 #'
-#' Reorders samples in a binding logic worksheet based on their binding patterns,
-#' and generates a summary of unique patterns and their sizes.
+#' Processes collected binding samples using their batch-specific
+#' settings and reviewed binding assignments, generates ridgeline plots,
+#' and exports one or more combined PDF files.
 #'
-#' @param binding_info_file Character. Path to the Excel file containing the binding information.
-#'   The file must contain a worksheet named `"binding_logic"` that has been manually reviewed and corrected.
-#'
-#' @return
-#' A character vector of sample names sorted by descending pattern similarity.
-#' The input Excel file is updated with:
-#' \itemize{
-#'   \item `"binding_logic"` sheet: samples reordered according to pattern.
-#'   \item `"pattern_info"` sheet: summary of unique patterns, pattern IDs, and the number of samples per pattern.
-#' }
+#' @param experiment_folder Character scalar. Path to the experiment
+#'   folder containing the collected binding information.
+#' @param binding_ch Character scalar. Binding channel. Default is
+#'   \code{"PE"}.
+#' @param x_title Character scalar. X-axis label. Default is
+#'   \code{"Anti-hIgG-PE"}.
+#' @param plot_cols Positive integer. Maximum number of plot columns
+#'   per output file. Default is 12.
+#' @param plot_locus Character scalar containing the locus codes to
+#'   display: \code{A}, \code{B}, \code{Q} for DQ, and \code{R} for DR.
+#'   Default is \code{"ABQR"}.
 #'
 #' @details
-#' - Samples are ordered so that those sharing similar binding patterns are grouped together.
-#' - The function uses `dplyr` and `tidyr` to summarize and pivot pattern information.
-#' - It overwrites the existing worksheets in the provided Excel file.
+#' Calls \code{process_binding_samples_no_plotting()} and combines its
+#' plots with \code{patchwork::wrap_plots()}. The underlying processing
+#' sorts \code{binding_logic} and updates \code{pattern_info} in the
+#' binding-information workbook.
 #'
-#' @examples
-#' \dontrun{
-#' ordered_samples <- sort_binding_samples("path/to/_binding_info_PE.xlsx")
-#' }
+#' Files are saved in \code{_Binding_<binding_ch>} within the experiment
+#' folder. Up to 40 plot rows are saved as
+#' \code{_<experiment>_binding_<binding_ch>.pdf}. Larger collections
+#' are split into files named
+#' \code{_<experiment>_binding_<binding_ch>_partNN_ofMM.pdf}, each with
+#' at most 40 rows. At the default 12 columns, each file contains at
+#' most 480 sample plots. All plot objects are generated before export.
 #'
+#' Inspect the exported plots and, if needed, edit \code{binding_logic}
+#' in the binding-information workbook and rerun this function.
+#'
+#' @return Invisibly returns \code{NULL}. PDF files are written to the
+#'   binding folder.
 #' @export
+
 
 sort_binding_samples <- function(binding_info_file)
 {
@@ -149,7 +165,7 @@ sort_binding_samples <- function(binding_info_file)
   logic_sheet <- "binding_logic"
 
   if (!(logic_sheet %in% sheets)) {
-    base::stop('Worksheet "binding_logic_0" should be copied as "binding_logic" and manually corrected before further processing.')
+    base::stop('Worksheet "binding_logic" is missing.')
   }
 
   binding_logic <- openxlsx::read.xlsx(binding_info_file, sheet = logic_sheet)
@@ -450,24 +466,91 @@ process_binding_samples <- function(experiment_folder,
                                                    plot_cols = plot_cols,
                                                    plot_locus = plot_locus)
 
-  # Save combined plot
+  # Save combined plot(s)
 
   n_samples <- base::length(plot_list)
-  n_cols <- base::min(n_samples, plot_cols)
-  n_rows <- base::ceiling(n_samples / plot_cols)
+  max_rows_per_pdf <- 40
+  max_plots_per_pdf <- max_rows_per_pdf * plot_cols
+
+  n_total_rows <- base::ceiling(n_samples / plot_cols)
 
   base::cat("Combine and export all binding plots ...\n")
 
   binding_folder <- base::file.path(experiment_folder, paste0("_Binding_", binding_ch))
-  plot_output <- base::file.path(binding_folder,
-                                 paste0("_", base::basename(experiment_folder), "_binding_", binding_ch, ".pdf"))
 
-  grDevices::pdf(file = plot_output, width = n_cols * 1 + 1, height = n_rows * 5, pointsize = 12, onefile = FALSE)
+  plot_output_base <- base::file.path(
+    binding_folder,
+    paste0("_", base::basename(experiment_folder), "_binding_", binding_ch)
+  )
 
-  arranged_plot <- suppressMessages(patchwork::wrap_plots(plot_list, ncol = n_cols))
-  print(arranged_plot)
-  grDevices::dev.off()
+  if (n_total_rows <= max_rows_per_pdf) {
 
-  base::cat("Done.\n\n")
+    n_cols <- base::min(n_samples, plot_cols)
+    n_rows <- base::ceiling(n_samples / plot_cols)
+
+    plot_output <- paste0(plot_output_base, ".pdf")
+
+    grDevices::pdf(
+      file = plot_output,
+      width = n_cols * 1 + 1,
+      height = n_rows * 5,
+      pointsize = 12,
+      onefile = FALSE
+    )
+
+    arranged_plot <- suppressMessages(
+      patchwork::wrap_plots(plot_list, ncol = n_cols)
+    )
+
+    print(arranged_plot)
+    grDevices::dev.off()
+
+  } else {
+
+    plot_chunks <- base::split(
+      plot_list,
+      base::ceiling(base::seq_along(plot_list) / max_plots_per_pdf)
+    )
+
+    n_files <- base::length(plot_chunks)
+
+    for (i in base::seq_along(plot_chunks)) {
+
+      plot_chunk <- plot_chunks[[i]]
+
+      n_chunk_samples <- base::length(plot_chunk)
+      n_cols <- base::min(n_chunk_samples, plot_cols)
+      n_rows <- base::ceiling(n_chunk_samples / plot_cols)
+
+      plot_output <- paste0(
+        plot_output_base,
+        "_part",
+        base::sprintf("%02d", i),
+        "_of",
+        base::sprintf("%02d", n_files),
+        ".pdf"
+      )
+
+      grDevices::pdf(
+        file = plot_output,
+        width = n_cols * 1 + 1,
+        height = n_rows * 5,
+        pointsize = 12,
+        onefile = FALSE
+      )
+
+      arranged_plot <- suppressMessages(
+        patchwork::wrap_plots(plot_chunk, ncol = n_cols)
+      )
+
+      print(arranged_plot)
+      grDevices::dev.off()
+    }
+  }
+
+  cat("Done.\n\n")
+  cat("Double check the exported binding plots.\n")
+  cat("If necessary, edit the worksheet 'binding_logic' in the binding_info file and perform this step again.\n\n")
+
 }
 

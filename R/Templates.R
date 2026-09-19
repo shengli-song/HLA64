@@ -94,10 +94,10 @@ get_channel_info <- function(selected_folder,
       "BV510-A|BV480-A|Violet F_515/20-A|Violet E_525/50-A",
       "BV570-A|BV605-A|Violet D_610/20-A",
       "BV650-A|Violet C_660/20-A|Violet C_670/30-A",
-      "FITC-A|BB515-A|Blue B_515/20-A",
+      "FITC-A|BB515-A|Blue B_515/20-A|GFP-A",
       "PE-Cy5-A|Green C_660/40-A|YGreen B_670/30-A",
       "PE-A|Green E_575/25-A|YGreen D_586/15-A",
-      "AF647-A|APC-A|Red C_670/14-A",
+      "AF647-A|APC-A|Red C_670/14-A|Alexa Fluor 647-A",
       "Time"
     ),
     stringsAsFactors = FALSE

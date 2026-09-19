@@ -8,6 +8,7 @@ process_batches(
   experiment_folder,
   batch_info_file,
   channel_info_file,
+  compensation_file = "",
   binding_ch = "PE",
   fsc_cutoff_0 = 20000,
   fsc_cutoff_1 = 60000,
@@ -26,6 +27,8 @@ process_batches(
 \item{batch_info_file}{Character. Excel file containing batch metadata (columns: batch, ctrl_file, ctrl_type).}
 
 \item{channel_info_file}{Character. Path to channel information file.}
+
+\item{compensation_file}{Character. Optional path to a compensation matrix CSV file.}
 
 \item{binding_ch}{Character. Fluorescence channel used for binding (default "PE").}
 

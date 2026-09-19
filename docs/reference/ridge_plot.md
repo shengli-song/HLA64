@@ -29,19 +29,19 @@ ridge_plot(
 
   barcode
 
-  :   Character vector of unique feature identifiers.
+  : Character vector of unique feature identifiers.
 
   transformed
 
-  :   Numeric vector of transformed fluorescence values.
+  : Numeric vector of transformed fluorescence values.
 
   binding
 
-  :   Logical vector indicating binding activity (TRUE/FALSE).
+  : Logical vector indicating binding activity (TRUE/FALSE).
 
   allele
 
-  :   (Optional) HLA allele names corresponding to each barcode.
+  : (Optional) HLA allele names corresponding to each barcode.
 
 - plot_title:
 

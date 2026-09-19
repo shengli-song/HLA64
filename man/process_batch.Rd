@@ -9,6 +9,7 @@ process_batch(
   ctrl_file,
   ctrl_type,
   channel_info_file,
+  compensation_file = "",
   name_map_file = "",
   binding_ch = "PE",
   fsc_cutoff_0 = 20000,
@@ -31,6 +32,8 @@ process_batch(
 \item{ctrl_type}{Character. Type of control: "negative" or other.}
 
 \item{channel_info_file}{Character. Path to channel information file.}
+
+\item{compensation_file}{Character. Optional path to a compensation matrix CSV file.}
 
 \item{name_map_file}{Character. Optional path to name mapping Excel file (default "").}
 

@@ -6,10 +6,10 @@
   overwrite a worksheet in a workbook
 - [`align_plots_exact()`](align_plots_exact.md) : Arrange ggplots with
   exact column alignment using egg + gtable
-- [`collect_binding_info()`](collect_binding_info.md) : Collect Binding
-  Information Across Batches
+- [`collect_binding_info()`](collect_binding_info.md) : Collect binding
+  information across batches
 - [`compensation_and_renaming()`](compensation_and_renaming.md) : Apply
-  fluorescence compensation and rename channels
+  fluorescence compensation and rename FCS channels
 - [`demultiplex_MFI()`](demultiplex_MFI.md) : Demultiplex fluorescent
   protein signals and compute MFI
 - [`find_cutoff()`](find_cutoff.md) : Estimate a cutoff separating
@@ -36,6 +36,8 @@
   File for Samples
 - [`gui_server()`](gui_server.md) : Launch HLA64 Input GUI (Server)
 - [`gui_ui()`](gui_ui.md) : Launch HLA64 Input GUI (UI Only)
+- [`incorporate_compensation()`](incorporate_compensation.md) : Import a
+  compensation matrix into the channel information workbook
 - [`launch_GUI()`](launch_GUI.md) : Launch HLA64 Interactive Input GUI
 - [`logicle_trans_map()`](logicle_trans_map.md) : Apply Logicle
   Transformation to Numeric Vector
@@ -77,8 +79,8 @@
   Reporter Cell Data
 - [`setup_batch_internal_ctrl()`](setup_batch_internal_ctrl.md) : Setup
   Batch Control and Generate Internal Reference Settings
-- [`sort_binding_samples()`](sort_binding_samples.md) : Sort Binding
-  Samples by Pattern
+- [`sort_binding_samples()`](sort_binding_samples.md) : Process binding
+  samples and export combined PDF plots
 - [`start_log_monitor()`](start_log_monitor.md) : Start a Background Log
   Monitor (Cross-Platform)
 - [`subset_gate()`](subset_gate.md) : Subset events using a polygon gate

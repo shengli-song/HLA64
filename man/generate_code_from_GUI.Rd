@@ -13,7 +13,8 @@ generate_code_from_GUI(params)
 \item \code{experiment_folder} — Experiment root directory.
 \item \code{sample_folder} — Working directory for sample.
 \item \code{ctrl_file}, \code{setting_file}, \code{name_map_file},
-\code{channel_info_file}, \code{batch_info_file} — Input file paths.
+\code{channel_info_file}, \code{compensation_file},
+\code{batch_info_file} — Input file paths.
 \item Numerical parameters such as \code{fsc0}, \code{fsc1},
 \code{coverage}, \code{overlap}, \code{plot_cols},
 \code{log_interval}.

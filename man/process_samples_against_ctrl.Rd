@@ -8,6 +8,7 @@ process_samples_against_ctrl(
   ctrl_file,
   sample_folder,
   channel_info_file,
+  compensation_file = "",
   name_map_file = "",
   binding_ch = "PE",
   fsc_cutoff_0 = 20000,
@@ -27,6 +28,8 @@ process_samples_against_ctrl(
 \item{sample_folder}{Path to the folder containing sample FCS files.}
 
 \item{channel_info_file}{Excel file with channel info (or "use_settings" to reuse existing settings).}
+
+\item{compensation_file}{Character. Optional path to a compensation matrix CSV file.}
 
 \item{name_map_file}{Optional Excel file mapping sample names to plot titles.}
 

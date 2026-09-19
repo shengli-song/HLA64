@@ -23,7 +23,7 @@ generate_code_from_GUI(params)
   - `sample_folder` — Working directory for sample.
 
   - `ctrl_file`, `setting_file`, `name_map_file`, `channel_info_file`,
-    `batch_info_file` — Input file paths.
+    `compensation_file`, `batch_info_file` — Input file paths.
 
   - Numerical parameters such as `fsc0`, `fsc1`, `coverage`, `overlap`,
     `plot_cols`, `log_interval`.

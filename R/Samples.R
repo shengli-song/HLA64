@@ -464,6 +464,7 @@ process_samples <- function(sample_folder,
 #' @param ctrl_file Path to the control FCS file.
 #' @param sample_folder Path to the folder containing sample FCS files.
 #' @param channel_info_file Excel file with channel info (or "use_settings" to reuse existing settings).
+#' @param compensation_file Character. Optional path to a compensation matrix CSV file.
 #' @param name_map_file Optional Excel file mapping sample names to plot titles.
 #' @param binding_ch Name of the binding channel (default: "PE").
 #' @param fsc_cutoff_0 First FSC cutoff for live gating (default: 20000).
@@ -482,6 +483,7 @@ process_samples <- function(sample_folder,
 process_samples_against_ctrl <- function(ctrl_file,
                                          sample_folder,
                                          channel_info_file,
+                                         compensation_file = "",
                                          name_map_file = "",
                                          binding_ch = "PE",
                                          fsc_cutoff_0 = 20000,
@@ -501,6 +503,7 @@ process_samples_against_ctrl <- function(ctrl_file,
   process_ctrl(sample_folder = sample_folder,
                ctrl_file = ctrl_file,
                channel_info_file = channel_info_file,
+               compensation_file = compensation_file,
                binding_ch = binding_ch,
                fsc_cutoff_0 = fsc_cutoff_0,
                fsc_cutoff_1 = fsc_cutoff_1,

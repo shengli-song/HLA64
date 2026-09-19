@@ -1,7 +1,7 @@
 Package: HLA64
 Type: Package
 Title: Analyze and Visualize Flow Cytometry Data from the 64-plex Single-HLA Reporter Cell (HLA64-RC) Assay
-Version: 0.1.0
+Version: 0.2.0
 Authors@R: 
     person("Shengli", "Song", email = "shengli.song@duke.edu", role = c("aut", "cre"))
 Description: HLA64 provides an automated workflow for high-throughput analysis and visualization of flow cytometry data 
@@ -15,7 +15,6 @@ Description: HLA64 provides an automated workflow for high-throughput analysis a
 License: Artistic-2.0
 Encoding: UTF-8
 Roxygen: list(markdown = TRUE)
-RoxygenNote: 7.3.3
 LazyData: false
 Imports:
     callr,
@@ -53,3 +52,4 @@ Suggests:
     knitr,
     rmarkdown
 VignetteBuilder: knitr
+Config/roxygen2/version: 8.0.0

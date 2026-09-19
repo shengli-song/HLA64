@@ -2,36 +2,50 @@
 % Please edit documentation in R/Summary.R
 \name{sort_binding_samples}
 \alias{sort_binding_samples}
-\title{Sort Binding Samples by Pattern}
+\title{Process binding samples and export combined PDF plots}
 \usage{
 sort_binding_samples(binding_info_file)
 }
 \arguments{
-\item{binding_info_file}{Character. Path to the Excel file containing the binding information.
-The file must contain a worksheet named \code{"binding_logic"} that has been manually reviewed and corrected.}
+\item{experiment_folder}{Character scalar. Path to the experiment
+folder containing the collected binding information.}
+
+\item{binding_ch}{Character scalar. Binding channel. Default is
+\code{"PE"}.}
+
+\item{x_title}{Character scalar. X-axis label. Default is
+\code{"Anti-hIgG-PE"}.}
+
+\item{plot_cols}{Positive integer. Maximum number of plot columns
+per output file. Default is 12.}
+
+\item{plot_locus}{Character scalar containing the locus codes to
+display: \code{A}, \code{B}, \code{Q} for DQ, and \code{R} for DR.
+Default is \code{"ABQR"}.}
 }
 \value{
-A character vector of sample names sorted by descending pattern similarity.
-The input Excel file is updated with:
-\itemize{
-\item \code{"binding_logic"} sheet: samples reordered according to pattern.
-\item \code{"pattern_info"} sheet: summary of unique patterns, pattern IDs, and the number of samples per pattern.
-}
+Invisibly returns \code{NULL}. PDF files are written to the
+binding folder.
 }
 \description{
-Reorders samples in a binding logic worksheet based on their binding patterns,
-and generates a summary of unique patterns and their sizes.
+Processes collected binding samples using their batch-specific
+settings and reviewed binding assignments, generates ridgeline plots,
+and exports one or more combined PDF files.
 }
 \details{
-\itemize{
-\item Samples are ordered so that those sharing similar binding patterns are grouped together.
-\item The function uses \code{dplyr} and \code{tidyr} to summarize and pivot pattern information.
-\item It overwrites the existing worksheets in the provided Excel file.
-}
-}
-\examples{
-\dontrun{
-ordered_samples <- sort_binding_samples("path/to/_binding_info_PE.xlsx")
-}
+Calls \code{process_binding_samples_no_plotting()} and combines its
+plots with \code{patchwork::wrap_plots()}. The underlying processing
+sorts \code{binding_logic} and updates \code{pattern_info} in the
+binding-information workbook.
 
+Files are saved in \code{_Binding_<binding_ch>} within the experiment
+folder. Up to 40 plot rows are saved as
+\code{_<experiment>_binding_<binding_ch>.pdf}. Larger collections
+are split into files named
+\code{_<experiment>_binding_<binding_ch>_partNN_ofMM.pdf}, each with
+at most 40 rows. At the default 12 columns, each file contains at
+most 480 sample plots. All plot objects are generated before export.
+
+Inspect the exported plots and, if needed, edit \code{binding_logic}
+in the binding-information workbook and rerun this function.
 }

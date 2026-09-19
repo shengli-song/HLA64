@@ -1,7 +1,7 @@
-# Collect Binding Information Across Batches
+# Collect binding information across batches
 
-Aggregates binding logic, sample metadata, and plots from multiple
-batches into a central folder for downstream analysis.
+Collects binding logic, batch metadata, FCS files, settings, and plots
+in a central folder for review and subsequent binding-summary plots.
 
 ## Usage
 
@@ -13,39 +13,32 @@ collect_binding_info(experiment_folder, batch_info_file, binding_ch = "PE")
 
 - experiment_folder:
 
-  Character. Path to the root folder containing batch subfolders.
+  Character scalar. Path to the experiment folder containing batch
+  subfolders.
 
 - batch_info_file:
 
-  Character. Excel file containing batch metadata (columns: batch,
-  ctrl_file, ctrl_type).
+  Character scalar. Path to the batch metadata workbook, with columns
+  `batch`, `ctrl_file`, and `ctrl_type`.
 
 - binding_ch:
 
-  Character. Name of the binding channel to collect (default `"PE"`).
+  Character scalar. Binding channel. Default is `"PE"`.
 
 ## Value
 
-Invisibly returns `NULL`. All collected information is saved in a folder
-named `_Binding_<binding_ch>` within the `experiment_folder`, including:
-
-- Batch-level binding logic (Excel sheet `binding_logic_0`),
-
-- Sample-batch mapping (`sample_batch`),
-
-- Batch-specific plots and settings.
+Invisibly returns `NULL`. Collected files are written to the binding
+folder.
 
 ## Details
 
-- Copies `_binding_*.pdf` or `_*.pdf` plots from each batch into a
-  centralized binding folder.
+Outputs are collected in `_Binding_<binding_ch>` within the experiment
+folder. The workbook is named
+`_<experiment>_binding_info_<binding_ch>.xlsx`, where `<experiment>` is
+the experiment folder's basename.
 
-- Copies batch-specific settings files to the central folder.
-
-- Merges binding logic across batches by barcode and allele columns.
-
-- Generates an Excel file `_binding_info_<binding_ch>.xlsx` containing
-  all relevant information.
-
-- The `binding_logic_0` sheet should be manually reviewed and corrected
-  before further processing.
+The workbook contains `batch_info`, `sample_batch`, `binding_logic_0`,
+and `binding_logic` worksheets. The two logic worksheets initially
+contain the same data. Retain `binding_logic_0` as the original copy and
+review or correct `binding_logic` for downstream processing. Rerunning
+this function overwrites the workbook, including any manual corrections.

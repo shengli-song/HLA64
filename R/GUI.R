@@ -190,6 +190,7 @@ gui_server <- function(input, output, session) {
   setting_file <- shiny::reactiveVal("")
   name_map_file <- shiny::reactiveVal("")
   channel_info_file <- shiny::reactiveVal("")
+  compensation_file <- shiny::reactiveVal("")
   batch_info_file <- shiny::reactiveVal("")
 
   # Initialize shinyFileChoose for each input
@@ -198,6 +199,7 @@ gui_server <- function(input, output, session) {
   shinyFiles::shinyFileChoose(input, "setting_file", roots = roots_reactive, filetypes = c("xlsx"))
   shinyFiles::shinyFileChoose(input, "name_map_file", roots = roots_reactive, filetypes = c("xlsx"))
   shinyFiles::shinyFileChoose(input, "channel_info_file", roots = roots_reactive, filetypes = c("xlsx"))
+  shinyFiles::shinyFileChoose(input, "compensation_file", roots = roots_reactive, filetypes = c("csv"))
   shinyFiles::shinyFileChoose(input, "batch_info_file", roots = roots_reactive, filetypes = c("xlsx"))
 
   # Generic observeEvent for updating reactiveVals
@@ -214,6 +216,7 @@ gui_server <- function(input, output, session) {
   update_file_reactive("setting_file", setting_file)
   update_file_reactive("name_map_file", name_map_file)
   update_file_reactive("channel_info_file", channel_info_file)
+  update_file_reactive("compensation_file", compensation_file)
   update_file_reactive("batch_info_file", batch_info_file)
 
   # Render text outputs for all file inputs
@@ -228,6 +231,7 @@ gui_server <- function(input, output, session) {
   output$setting_file_path <- render_file_text(setting_file, "Excel file containing settings derived from the control FCS file")
   output$name_map_file_path <- render_file_text(name_map_file, "Optional: custom plot titles corresponding to individual FCS files")
   output$channel_info_file_path <- render_file_text(channel_info_file, "Standard fluorescence channel naming definitions")
+  output$compensation_file_path <- render_file_text(compensation_file, "Optional: compensation matrix exported from FlowJo")
   output$batch_info_file_path <- render_file_text(batch_info_file, "Batch information for multi-batch experiments")
 
 
@@ -322,6 +326,15 @@ gui_server <- function(input, output, session) {
       shiny::column(2, shiny::tags$label("Channel info file:")),
       shiny::column(3, shinyFiles::shinyFilesButton("channel_info_file","Choose channel_info_file","Select channel info file",multiple=FALSE)),
       shiny::column(7, shiny::verbatimTextOutput("channel_info_file_path", placeholder = TRUE))
+    )
+  )
+
+  ui_block_compensation_file <- shiny::tags$div(
+    style = "margin-bottom:5px;",
+    shiny::fluidRow(
+      shiny::column(2, shiny::tags$label("Compensation file:")),
+      shiny::column(3, shinyFiles::shinyFilesButton("compensation_file","Choose compensation_file","Select compensation file",multiple=FALSE)),
+      shiny::column(7, shiny::verbatimTextOutput("compensation_file_path", placeholder = TRUE))
     )
   )
 
@@ -456,6 +469,7 @@ gui_server <- function(input, output, session) {
              "A. Process Control" = shiny::tagList(
                ui_block_ctrl_file,
                ui_block_channel_info_file,
+               ui_block_compensation_file,
                ui_block_binding_ch,
                ui_block_fsc0,
                ui_block_fsc1,
@@ -477,6 +491,7 @@ gui_server <- function(input, output, session) {
              "C. Process Samples against Control" = shiny::tagList(
                ui_block_ctrl_file,
                ui_block_channel_info_file,
+               ui_block_compensation_file,
                ui_block_name_map_file,
                ui_block_binding_ch,
                ui_block_fsc0,
@@ -494,6 +509,7 @@ gui_server <- function(input, output, session) {
                ui_block_ctrl_file,
                ui_block_ctrl_type,
                ui_block_channel_info_file,
+               ui_block_compensation_file,
                ui_block_name_map_file,
                ui_block_binding_ch,
                ui_block_fsc0,
@@ -510,6 +526,7 @@ gui_server <- function(input, output, session) {
              "E. Process Batches" = shiny::tagList(
                ui_block_batch_info_file,
                ui_block_channel_info_file,
+               ui_block_compensation_file,
                ui_block_binding_ch,
                ui_block_fsc0,
                ui_block_fsc1,
@@ -525,6 +542,7 @@ gui_server <- function(input, output, session) {
              "F. Parallelized Process Multi-Batches" = shiny::tagList(
                ui_block_batch_info_file,
                ui_block_channel_info_file,
+               ui_block_compensation_file,
                ui_block_binding_ch,
                ui_block_fsc0,
                ui_block_fsc1,
@@ -597,6 +615,7 @@ gui_server <- function(input, output, session) {
       setting_file = setting_file(),
       name_map_file = name_map_file(),
       channel_info_file = channel_info_file(),
+      compensation_file = compensation_file(),
       batch_info_file = batch_info_file(),
       binding_ch = input$binding_ch,
       fsc0 = input$fsc0,
@@ -658,7 +677,8 @@ gui_server <- function(input, output, session) {
 #'     \item \code{experiment_folder} — Experiment root directory.
 #'     \item \code{sample_folder} — Working directory for sample.
 #'     \item \code{ctrl_file}, \code{setting_file}, \code{name_map_file},
-#'           \code{channel_info_file}, \code{batch_info_file} — Input file paths.
+#'           \code{channel_info_file}, \code{compensation_file},
+#'           \code{batch_info_file} — Input file paths.
 #'     \item Numerical parameters such as \code{fsc0}, \code{fsc1},
 #'           \code{coverage}, \code{overlap}, \code{plot_cols},
 #'           \code{log_interval}.
@@ -680,6 +700,7 @@ generate_code_from_GUI <- function(params)
   par_setting_file <- sprintf('  setting_file = "%s"', params$setting_file)
   par_name_map_file <- sprintf('  name_map_file = "%s"', params$name_map_file)
   par_channel_info_file <- sprintf('  channel_info_file = "%s"', params$channel_info_file)
+  par_compensation_file <- sprintf('  compensation_file = "%s"', params$compensation_file)
   par_batch_info_file <- sprintf('  batch_info_file = "%s"', params$batch_info_file)
   par_binding_ch <- sprintf('  binding_ch = "%s"', params$binding_ch)
 
@@ -705,6 +726,7 @@ generate_code_from_GUI <- function(params)
       par_sample_folder,
       par_ctrl_file,
       par_channel_info_file,
+      par_compensation_file,
       par_binding_ch,
       par_fsc_cutoff_0,
       par_fsc_cutoff_1,
@@ -741,6 +763,7 @@ generate_code_from_GUI <- function(params)
       par_ctrl_file,
       par_sample_folder,
       par_channel_info_file,
+      par_compensation_file,
       par_name_map_file,
       par_binding_ch,
       par_fsc_cutoff_0,
@@ -765,6 +788,7 @@ generate_code_from_GUI <- function(params)
       par_ctrl_file,
       par_ctrl_type,
       par_channel_info_file,
+      par_compensation_file,
       par_name_map_file,
       par_binding_ch,
       par_fsc_cutoff_0,
@@ -790,6 +814,7 @@ generate_code_from_GUI <- function(params)
       par_experiment_folder,
       par_batch_info_file,
       par_channel_info_file,
+      par_compensation_file,
       par_binding_ch,
       par_fsc_cutoff_0,
       par_fsc_cutoff_1,
@@ -814,6 +839,7 @@ generate_code_from_GUI <- function(params)
       par_experiment_folder,
       par_batch_info_file,
       par_channel_info_file,
+      par_compensation_file,
       par_binding_ch,
       par_fsc_cutoff_0,
       par_fsc_cutoff_1,

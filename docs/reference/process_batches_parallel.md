@@ -12,6 +12,7 @@ process_batches_parallel(
   experiment_folder,
   batch_info_file,
   channel_info_file,
+  compensation_file = "",
   binding_ch = "PE",
   fsc_cutoff_0 = 20000,
   fsc_cutoff_1 = 60000,
@@ -40,6 +41,10 @@ process_batches_parallel(
 - channel_info_file:
 
   Character. Path to channel information file.
+
+- compensation_file:
+
+  Character. Optional path to a compensation matrix CSV file.
 
 - binding_ch:
 
@@ -91,6 +96,10 @@ Invisibly returns `NULL`. All results are saved in the respective batch
 folders, including plots, Excel tables, and a shared progress log file.
 
 ## Details
+
+An existing compensation CSV is imported into the channel information
+workbook before that workbook is copied to each batch folder. Workers
+use the copied settings files without repeating the CSV import.
 
 - Uses `furrr` and `future` to run batch processing in parallel.
 

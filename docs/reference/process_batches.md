@@ -11,6 +11,7 @@ process_batches(
   experiment_folder,
   batch_info_file,
   channel_info_file,
+  compensation_file = "",
   binding_ch = "PE",
   fsc_cutoff_0 = 20000,
   fsc_cutoff_1 = 60000,
@@ -38,6 +39,10 @@ process_batches(
 - channel_info_file:
 
   Character. Path to channel information file.
+
+- compensation_file:
+
+  Character. Optional path to a compensation matrix CSV file.
 
 - binding_ch:
 

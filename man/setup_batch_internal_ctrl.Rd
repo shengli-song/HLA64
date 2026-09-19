@@ -9,6 +9,7 @@ setup_batch_internal_ctrl(
   ctrl_file,
   ctrl_type,
   channel_info_file,
+  compensation_file = "",
   binding_ch = "PE",
   fsc_cutoff_0 = 20000,
   fsc_cutoff_1 = 60000,
@@ -24,6 +25,12 @@ setup_batch_internal_ctrl(
 \item{ctrl_type}{Character. Type of control: "negative" or other.}
 
 \item{channel_info_file}{Character. Path to channel information file.}
+
+\item{compensation_file}{Character scalar. Optional path to a compensation
+matrix CSV file. Default is \code{""}. An existing CSV is imported into
+the channel information workbook as a \code{"Compensation"} worksheet.
+An empty or nonexistent path leaves the workbook unchanged, including
+any existing compensation worksheet.}
 
 \item{binding_ch}{Character. Fluorescence channel used for binding (default "PE").}
 

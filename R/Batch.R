@@ -10,6 +10,11 @@
 #' @param sample_folder Character. Path to folder containing FCS files.
 #' @param ctrl_file Character. Filename of the control sample.
 #' @param ctrl_type Character. Type of control: "negative" or other.
+#' @param compensation_file Character scalar. Optional path to a compensation
+#'   matrix CSV file. Default is \code{""}. An existing CSV is imported into
+#'   the channel information workbook as a \code{"Compensation"} worksheet.
+#'   An empty or nonexistent path leaves the workbook unchanged, including
+#'   any existing compensation worksheet.
 #' @param channel_info_file Character. Path to channel information file.
 #' @param binding_ch Character. Fluorescence channel used for binding (default "PE").
 #' @param fsc_cutoff_0 Numeric. Lower-left FSC-A cutoff (default 20000).
@@ -25,6 +30,7 @@ setup_batch_internal_ctrl <- function(sample_folder,
                                       ctrl_file,
                                       ctrl_type,
                                       channel_info_file,
+                                      compensation_file = "",
                                       binding_ch = "PE",
                                       fsc_cutoff_0 = 20000,
                                       fsc_cutoff_1 = 60000,
@@ -42,6 +48,7 @@ setup_batch_internal_ctrl <- function(sample_folder,
   process_ctrl(sample_folder = sample_folder,
                ctrl_file = ctrl_file,
                channel_info_file = channel_info_file,
+               compensation_file = compensation_file,
                binding_ch = binding_ch,
                fsc_cutoff_0 = fsc_cutoff_0,
                fsc_cutoff_1 = fsc_cutoff_1,
@@ -70,6 +77,7 @@ setup_batch_internal_ctrl <- function(sample_folder,
     combined_summary <- data.table::rbindlist(summary_list, idcol = "sample")
 
     median_MFI_dt <- combined_summary[, .(MFI = stats::median(MFI, na.rm = TRUE)), by = barcode][order(barcode)]
+
     MMM_FI99 <- combined_summary[, .(median_FI99 = stats::median(FI99, na.rm = TRUE)), by = barcode][order(barcode)][
       , .(median_median_FI99 = stats::median(median_FI99, na.rm = TRUE)), by = .(group = substr(barcode, 1, 1))][
         , max(median_median_FI99)]
@@ -100,6 +108,7 @@ setup_batch_internal_ctrl <- function(sample_folder,
 #' @param ctrl_file Character. Filename of the control sample.
 #' @param ctrl_type Character. Type of control: "negative" or other.
 #' @param channel_info_file Character. Path to channel information file.
+#' @param compensation_file Character. Optional path to a compensation matrix CSV file.
 #' @param name_map_file Character. Optional path to name mapping Excel file (default "").
 #' @param binding_ch Character. Fluorescence channel used for binding (default "PE").
 #' @param fsc_cutoff_0 Numeric. Lower FSC-A cutoff (default 20000).
@@ -121,6 +130,7 @@ process_batch <- function(sample_folder,
                           ctrl_file,
                           ctrl_type,
                           channel_info_file,
+                          compensation_file = "",
                           name_map_file = "",
                           binding_ch = "PE",
                           fsc_cutoff_0 = 20000,
@@ -165,6 +175,7 @@ process_batch <- function(sample_folder,
     ctrl_file = ctrl_file,
     ctrl_type = ctrl_type,
     channel_info_file = channel_info_file,
+    compensation_file = compensation_file,
     binding_ch = binding_ch,
     fsc_cutoff_0 = fsc_cutoff_0,
     fsc_cutoff_1 = fsc_cutoff_1,
@@ -205,6 +216,7 @@ process_batch <- function(sample_folder,
 #' @param ctrl_file Character. Filename of the control sample.
 #' @param ctrl_type Character. Type of control: "negative" or other.
 #' @param channel_info_file Character. Path to channel information file.
+#' @param compensation_file Character. Optional path to a compensation matrix CSV file.
 #' @param name_map_file Character. Optional path to name mapping Excel file (default "").
 #' @param binding_ch Character. Fluorescence channel used for binding (default "PE").
 #' @param fsc_cutoff_0 Numeric. Lower FSC-A cutoff (default 20000).
@@ -225,6 +237,7 @@ process_one_batch <- function(sample_folder,
                               ctrl_file,
                               ctrl_type,
                               channel_info_file,
+                              compensation_file = "",
                               name_map_file = "",
                               binding_ch = "PE",
                               fsc_cutoff_0 = 20000,
@@ -245,6 +258,7 @@ process_one_batch <- function(sample_folder,
     ctrl_file = ctrl_file,
     ctrl_type = ctrl_type,
     channel_info_file = channel_info_file,
+    compensation_file = compensation_file,
     name_map_file = name_map_file,
     binding_ch = binding_ch,
     fsc_cutoff_0 = fsc_cutoff_0,
@@ -280,6 +294,7 @@ process_one_batch <- function(sample_folder,
 #' @param experiment_folder Character. Path to folder containing batch subfolders.
 #' @param batch_info_file Character. Excel file containing batch metadata (columns: batch, ctrl_file, ctrl_type).
 #' @param channel_info_file Character. Path to channel information file.
+#' @param compensation_file Character. Optional path to a compensation matrix CSV file.
 #' @param binding_ch Character. Fluorescence channel used for binding (default "PE").
 #' @param fsc_cutoff_0 Numeric. Lower-left FSC-A cutoff (default 20000).
 #' @param fsc_cutoff_1 Numeric. Upper-right FSC-A cutoff (default 60000).
@@ -298,6 +313,7 @@ process_one_batch <- function(sample_folder,
 process_batches <- function(experiment_folder,
                             batch_info_file,
                             channel_info_file,
+                            compensation_file = "",
                             binding_ch = "PE",
                             fsc_cutoff_0 = 20000,
                             fsc_cutoff_1 = 60000,
@@ -327,6 +343,7 @@ process_batches <- function(experiment_folder,
       ctrl_file = ctrl_file,
       ctrl_type = ctrl_type,
       channel_info_file = channel_info_file,
+      compensation_file = compensation_file,
       name_map_file = name_map_file,
       binding_ch = binding_ch,
       fsc_cutoff_0 = fsc_cutoff_0,

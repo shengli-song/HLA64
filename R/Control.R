@@ -10,6 +10,7 @@
 #' @param ctrl_file Path to the control FCS file.
 #' @param channel_info_file Excel file with channel information. If set to
 #'   "use_settings", existing settings in \code{sample_folder} are used.
+#' @param compensation_file Character. Optional path to a compensation matrix CSV file.
 #' @param binding_ch Binding channel name (default: "PE").
 #' @param fsc_cutoff_0,fsc_cutoff_1 Numeric FSC-A cutoffs for live gating.
 #' @param coverage Fraction of events to retain in live gating contour.
@@ -31,6 +32,7 @@
 process_ctrl_no_plotting <- function(sample_folder,
                                      ctrl_file,
                                      channel_info_file,
+                                     compensation_file = "",
                                      binding_ch = "PE",
                                      fsc_cutoff_0 = 20000,
                                      fsc_cutoff_1 = 60000,
@@ -40,11 +42,16 @@ process_ctrl_no_plotting <- function(sample_folder,
                                      show_allele = TRUE,
                                      FP_ncol = 2)
 {
-  setting_file <- base::file.path(sample_folder,
-                                  paste0("_", base::basename(sample_folder), "_settings_", binding_ch, ".xlsx"))
+
+  setting_file <- file.path(sample_folder, paste0("_", basename(sample_folder), "_settings_", binding_ch, ".xlsx"))
+
+
+
 
   if (channel_info_file != "use_settings")           # use pre-copied settings file in parallel mode
   {
+    incorporate_compensation(channel_info_file, compensation_file)
+
     base::file.copy(channel_info_file, setting_file, overwrite = TRUE)
   }
 
@@ -145,6 +152,7 @@ process_ctrl_no_plotting <- function(sample_folder,
 #' @param ctrl_file Path to the control FCS file.
 #' @param channel_info_file Excel file with channel information. If set to
 #'   "use_settings", existing settings in \code{sample_folder} are used.
+#' @param compensation_file Character. Optional path to a compensation matrix CSV file.
 #' @param binding_ch Binding channel name (default: "PE").
 #' @param fsc_cutoff_0,fsc_cutoff_1 Numeric FSC-A cutoffs for live gating.
 #' @param coverage Fraction of events to retain in live gating contour.
@@ -157,6 +165,7 @@ process_ctrl_no_plotting <- function(sample_folder,
 process_ctrl <- function(sample_folder,
                          ctrl_file,
                          channel_info_file,
+                         compensation_file = "",
                          binding_ch = "PE",
                          fsc_cutoff_0 = 20000,
                          fsc_cutoff_1 = 60000,
@@ -166,6 +175,7 @@ process_ctrl <- function(sample_folder,
   control_output <- process_ctrl_no_plotting(sample_folder = sample_folder,
                                              ctrl_file = ctrl_file,
                                              channel_info_file = channel_info_file,
+                                             compensation_file = compensation_file,
                                              binding_ch = binding_ch,
                                              fsc_cutoff_0 = fsc_cutoff_0,
                                              fsc_cutoff_1 = fsc_cutoff_1,

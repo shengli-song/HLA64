@@ -8,6 +8,7 @@ process_batches_parallel(
   experiment_folder,
   batch_info_file,
   channel_info_file,
+  compensation_file = "",
   binding_ch = "PE",
   fsc_cutoff_0 = 20000,
   fsc_cutoff_1 = 60000,
@@ -27,6 +28,8 @@ process_batches_parallel(
 \item{batch_info_file}{Character. Excel file with batch metadata (columns: batch, ctrl_file, ctrl_type).}
 
 \item{channel_info_file}{Character. Path to channel information file.}
+
+\item{compensation_file}{Character. Optional path to a compensation matrix CSV file.}
 
 \item{binding_ch}{Character. Fluorescence channel used for binding (default "PE").}
 
@@ -60,6 +63,9 @@ Each batch is processed using its specified control file, internal gating, and p
 settings. Progress is logged to a shared log file with real-time monitoring.
 }
 \details{
+An existing compensation CSV is imported into the channel information
+workbook before that workbook is copied to each batch folder. Workers
+use the copied settings files without repeating the CSV import.
 \itemize{
 \item Uses \code{furrr} and \code{future} to run batch processing in parallel.
 \item Each batch folder receives a copy of \code{channel_info_file} as its settings template.

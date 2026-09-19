@@ -2,30 +2,43 @@
 % Please edit documentation in R/Processing.R
 \name{compensation_and_renaming}
 \alias{compensation_and_renaming}
-\title{Apply fluorescence compensation and rename channels}
+\title{Apply fluorescence compensation and rename FCS channels}
 \usage{
-compensation_and_renaming(fcs_file, setting_file, spill_key = "$SPILLOVER")
+compensation_and_renaming(fcs_file, setting_file)
 }
 \arguments{
-\item{fcs_file}{Path to the input FCS file.}
+\item{fcs_file}{Character scalar. Path to the input FCS file.}
 
-\item{setting_file}{Excel file containing channel naming information.
-The sheet \code{"Channels"} must define columns
-\code{Naming_in_data} and \code{Channel}.}
-
-\item{spill_key}{Keyword name used to retrieve the spillover matrix
-from the FCS file metadata.}
+\item{setting_file}{Character scalar. Path to an Excel workbook with
+a \code{"Channels"} worksheet containing \code{Naming_in_data} and
+\code{Channel} columns. An optional \code{"Compensation"} worksheet
+contains the custom matrix, with column names in the first row and
+row names in the first column.}
 }
 \value{
 A compensated \code{flowFrame} with updated channel names.
 }
 \description{
-Reads an FCS file, applies fluorescence compensation using the
-spillover matrix stored in the file metadata, and renames channels
-according to a mapping provided in a settings Excel file.
+Reads an FCS file, applies a custom matrix from the settings workbook
+or the spillover matrix embedded in the FCS file, and renames channels
+according to the workbook's channel mappings.
 }
 \details{
-Channel renaming is performed by exact matching of channel names in
-the FCS file to entries in the \code{Naming_in_data} column of the
-settings file. Channels without a unique match are left unchanged.
+Exactly one FCS keyword name must contain uppercase \code{"SPILL"}.
+Zero or multiple matches cause an error, including when a custom
+matrix is available, because its channels are compared with those of
+the embedded spillover matrix.
+
+If the compensation worksheet cannot be read, the embedded matrix
+is used. If the custom matrix's column-name set differs from the FCS
+spillover channel set, a warning is issued and the embedded matrix is
+used. Otherwise, the custom matrix is reordered by the FCS spillover
+channel names and passed to compensation. Supply a numeric square
+matrix with matching, unique row and column names. Other malformed
+matrices may raise errors rather than fall back to the embedded matrix.
+
+Renaming is performed after compensation using anchored regular
+expressions constructed from \code{Naming_in_data}; \code{"|"} can
+separate alternative channel names. A channel is renamed only when
+exactly one mapping row matches. Otherwise, its original name is kept.
 }

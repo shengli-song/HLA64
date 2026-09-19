@@ -1,4 +1,131 @@
 
+#' Import a compensation matrix into the channel information workbook
+#'
+#' Reads a compensation matrix from a CSV file and adds or replaces the
+#' \code{"Compensation"} worksheet in the supplied channel information
+#' workbook.
+#'
+#' @param channel_info_file Character scalar. Path to an existing Excel
+#'   workbook with a \code{"Channels"} worksheet containing a
+#'   \code{Naming_in_data} column. This workbook is modified in place.
+#' @param compensation_file Character scalar. Path to a compensation
+#'   matrix CSV file with column names in the first row and row names in
+#'   the first column. If the path is empty or does not exist, the
+#'   workbook is left unchanged.
+#'
+#' @details
+#' Channel labels are read without automatic name conversion. Suffixes
+#' beginning with \code{" ::"} are removed from row and column names.
+#' Names are checked against the aliases in \code{Naming_in_data}, where
+#' aliases are separated by \code{"|"}. An otherwise unmatched name is
+#' corrected when it has a unique match differing by exactly one
+#' underscore-versus-slash character. Remaining unmatched names cause
+#' an error.
+#'
+#' Matrix entries are converted to numeric values and written without
+#' rescaling. This function checks channel-name membership; it does not
+#' comprehensively validate matrix dimensions or numerical suitability.
+#' An empty or nonexistent CSV path does not remove an existing
+#' \code{"Compensation"} worksheet.
+#'
+#' @return Invisibly returns \code{channel_info_file}.
+#' @export
+#'
+incorporate_compensation <- function(channel_info_file,
+                                     compensation_file)
+{
+  if (file.exists(compensation_file)) {
+    comp_mat <- read.csv(
+      compensation_file,
+      row.names = 1,
+      check.names = FALSE
+    ) |>
+      as.matrix()
+
+    storage.mode(comp_mat) <- "numeric"
+
+    colnames(comp_mat) <- sub(" ::.*$", "", colnames(comp_mat))
+    rownames(comp_mat) <- sub(" ::.*$", "", rownames(comp_mat))
+
+    channel_info <- openxlsx::read.xlsx(channel_info_file, "Channels")
+
+    valid_channels <- channel_info$Naming_in_data |>
+      strsplit("\\|") |>
+      unlist() |>
+      trimws()
+
+    fix_one_underscore_slash <- function(x, valid_channels) {
+
+      fix_one <- function(name) {
+
+        # keep exact matches
+        if (name %in% valid_channels) {
+          return(name)
+        }
+
+        candidates <- valid_channels[nchar(valid_channels) == nchar(name)]
+
+        is_match <- vapply(candidates, function(candidate) {
+          a <- strsplit(name, "", fixed = TRUE)[[1]]
+          b <- strsplit(candidate, "", fixed = TRUE)[[1]]
+
+          diff_id <- which(a != b)
+
+          length(diff_id) == 1 &&
+            paste0(a[diff_id], b[diff_id]) %in% c("_/", "/_")
+        }, logical(1))
+
+        matched <- candidates[is_match]
+
+        if (length(matched) == 1) {
+          return(matched)
+        }
+
+        name
+      }
+
+      vapply(x, fix_one, character(1))
+    }
+
+    rownames(comp_mat) <- fix_one_underscore_slash(rownames(comp_mat), valid_channels)
+    colnames(comp_mat) <- fix_one_underscore_slash(colnames(comp_mat), valid_channels)
+
+    missing_rows <- setdiff(rownames(comp_mat), valid_channels)
+    missing_cols <- setdiff(colnames(comp_mat), valid_channels)
+
+    if (length(missing_rows) > 0 || length(missing_cols) > 0) {
+      stop(
+        "Some compensation matrix channel names are not found in channel_info:\n",
+        "Rows: ", paste(missing_rows, collapse = ", "), "\n",
+        "Cols: ", paste(missing_cols, collapse = ", ")
+      )
+    }
+
+    wb <- openxlsx::loadWorkbook(channel_info_file)
+
+    if ("Compensation" %in% names(wb)) {
+      openxlsx::removeWorksheet(wb, "Compensation")
+    }
+
+    openxlsx::addWorksheet(wb, "Compensation")
+
+    openxlsx::writeData(
+      wb,
+      sheet = "Compensation",
+      x = comp_mat,
+      rowNames = TRUE,
+      colNames = TRUE
+    )
+
+    openxlsx::saveWorkbook(wb, channel_info_file, overwrite = TRUE)
+  }
+
+  invisible(channel_info_file)
+}
+
+
+
+
 #' Add or overwrite a worksheet in a workbook
 #'
 #' This helper function checks whether a worksheet with the given name
@@ -15,6 +142,7 @@
 #' @param auto_width Logical, whether to automatically adjust column widths
 #'   based on content (default = TRUE).
 #'
+#' @export
 #' @return The modified workbook object (invisibly).
 
 add_or_rewrite_worksheet <- function(wb,

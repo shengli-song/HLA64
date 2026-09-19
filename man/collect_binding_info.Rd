@@ -2,36 +2,39 @@
 % Please edit documentation in R/Summary.R
 \name{collect_binding_info}
 \alias{collect_binding_info}
-\title{Collect Binding Information Across Batches}
+\title{Collect binding information across batches}
 \usage{
 collect_binding_info(experiment_folder, batch_info_file, binding_ch = "PE")
 }
 \arguments{
-\item{experiment_folder}{Character. Path to the root folder containing batch subfolders.}
+\item{experiment_folder}{Character scalar. Path to the experiment
+folder containing batch subfolders.}
 
-\item{batch_info_file}{Character. Excel file containing batch metadata (columns: batch, ctrl_file, ctrl_type).}
+\item{batch_info_file}{Character scalar. Path to the batch metadata
+workbook, with columns \code{batch}, \code{ctrl_file}, and
+\code{ctrl_type}.}
 
-\item{binding_ch}{Character. Name of the binding channel to collect (default \code{"PE"}).}
+\item{binding_ch}{Character scalar. Binding channel. Default is
+\code{"PE"}.}
 }
 \value{
-Invisibly returns \code{NULL}. All collected information is saved in a folder named
-\verb{_Binding_<binding_ch>} within the \code{experiment_folder}, including:
-\itemize{
-\item Batch-level binding logic (Excel sheet \code{binding_logic_0}),
-\item Sample-batch mapping (\code{sample_batch}),
-\item Batch-specific plots and settings.
-}
+Invisibly returns \code{NULL}. Collected files are written
+to the binding folder.
 }
 \description{
-Aggregates binding logic, sample metadata, and plots from multiple batches into a
-central folder for downstream analysis.
+Collects binding logic, batch metadata, FCS files, settings, and plots
+in a central folder for review and subsequent binding-summary plots.
 }
 \details{
-\itemize{
-\item Copies \verb{_binding_*.pdf} or \verb{_*.pdf} plots from each batch into a centralized binding folder.
-\item Copies batch-specific settings files to the central folder.
-\item Merges binding logic across batches by barcode and allele columns.
-\item Generates an Excel file \verb{_binding_info_<binding_ch>.xlsx} containing all relevant information.
-\item The \code{binding_logic_0} sheet should be manually reviewed and corrected before further processing.
-}
+Outputs are collected in \code{_Binding_<binding_ch>} within the
+experiment folder. The workbook is named
+\code{_<experiment>_binding_info_<binding_ch>.xlsx}, where
+\code{<experiment>} is the experiment folder's basename.
+
+The workbook contains \code{batch_info}, \code{sample_batch},
+\code{binding_logic_0}, and \code{binding_logic} worksheets.
+The two logic worksheets initially contain the same data. Retain
+\code{binding_logic_0} as the original copy and review or correct
+\code{binding_logic} for downstream processing. Rerunning this
+function overwrites the workbook, including any manual corrections.
 }

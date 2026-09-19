@@ -4,10 +4,15 @@
 #' Processes multiple batches of flow cytometry data in parallel using multiple CPU cores.
 #' Each batch is processed using its specified control file, internal gating, and plotting
 #' settings. Progress is logged to a shared log file with real-time monitoring.
+#' 
+#' An existing compensation CSV is imported into the channel information
+#' workbook before that workbook is copied to each batch folder. Workers
+#' use the copied settings files without repeating the CSV import.
 #'
 #' @param experiment_folder Character. Path to folder containing batch subfolders.
 #' @param batch_info_file Character. Excel file with batch metadata (columns: batch, ctrl_file, ctrl_type).
 #' @param channel_info_file Character. Path to channel information file.
+#' @param compensation_file Character. Optional path to a compensation matrix CSV file.
 #' @param binding_ch Character. Fluorescence channel used for binding (default "PE").
 #' @param fsc_cutoff_0 Numeric. Lower FSC-A cutoff (default 20000).
 #' @param fsc_cutoff_1 Numeric. Upper FSC-A cutoff (default 60000).
@@ -36,6 +41,7 @@
 process_batches_parallel <- function(experiment_folder,
                                      batch_info_file,
                                      channel_info_file,
+                                     compensation_file = "",
                                      binding_ch = "PE",
                                      fsc_cutoff_0 = 20000,
                                      fsc_cutoff_1 = 60000,
@@ -49,6 +55,8 @@ process_batches_parallel <- function(experiment_folder,
                                      log_interval = 3)
 {
   start_time <- Sys.time()
+
+  incorporate_compensation(channel_info_file, compensation_file)
 
   batch_info <- openxlsx::read.xlsx(batch_info_file)
   batches <- batch_info %>% dplyr::pull(batch)
@@ -92,6 +100,7 @@ process_batches_parallel <- function(experiment_folder,
               ctrl_file = ctrl_file,
               ctrl_type = ctrl_type,
               channel_info_file = "use_settings",   # use pre-copied settings file
+              compensation_file = compensation_file,
               binding_ch = binding_ch,
               fsc_cutoff_0 = fsc_cutoff_0,
               fsc_cutoff_1 = fsc_cutoff_1,

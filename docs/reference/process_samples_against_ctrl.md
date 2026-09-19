@@ -13,6 +13,7 @@ process_samples_against_ctrl(
   ctrl_file,
   sample_folder,
   channel_info_file,
+  compensation_file = "",
   name_map_file = "",
   binding_ch = "PE",
   fsc_cutoff_0 = 20000,
@@ -41,6 +42,10 @@ process_samples_against_ctrl(
 
   Excel file with channel info (or "use_settings" to reuse existing
   settings).
+
+- compensation_file:
+
+  Character. Optional path to a compensation matrix CSV file.
 
 - name_map_file:
 

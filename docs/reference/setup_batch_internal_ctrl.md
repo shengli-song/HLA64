@@ -14,6 +14,7 @@ setup_batch_internal_ctrl(
   ctrl_file,
   ctrl_type,
   channel_info_file,
+  compensation_file = "",
   binding_ch = "PE",
   fsc_cutoff_0 = 20000,
   fsc_cutoff_1 = 60000,
@@ -39,6 +40,14 @@ setup_batch_internal_ctrl(
 - channel_info_file:
 
   Character. Path to channel information file.
+
+- compensation_file:
+
+  Character scalar. Optional path to a compensation matrix CSV file.
+  Default is `""`. An existing CSV is imported into the channel
+  information workbook as a `"Compensation"` worksheet. An empty or
+  nonexistent path leaves the workbook unchanged, including any existing
+  compensation worksheet.
 
 - binding_ch:
 

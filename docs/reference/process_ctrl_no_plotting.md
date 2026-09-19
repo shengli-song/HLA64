@@ -12,6 +12,7 @@ process_ctrl_no_plotting(
   sample_folder,
   ctrl_file,
   channel_info_file,
+  compensation_file = "",
   binding_ch = "PE",
   fsc_cutoff_0 = 20000,
   fsc_cutoff_1 = 60000,
@@ -37,6 +38,10 @@ process_ctrl_no_plotting(
 
   Excel file with channel information. If set to "use_settings",
   existing settings in `sample_folder` are used.
+
+- compensation_file:
+
+  Character. Optional path to a compensation matrix CSV file.
 
 - binding_ch:
 

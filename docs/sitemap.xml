@@ -4,6 +4,7 @@
 <url><loc>/articles/index.html</loc></url>
 <url><loc>/authors.html</loc></url>
 <url><loc>/index.html</loc></url>
+<url><loc>/news/index.html</loc></url>
 <url><loc>/reference/add_or_rewrite_worksheet.html</loc></url>
 <url><loc>/reference/align_plots_exact.html</loc></url>
 <url><loc>/reference/collect_binding_info.html</loc></url>
@@ -22,6 +23,7 @@
 <url><loc>/reference/get_name_map.html</loc></url>
 <url><loc>/reference/gui_server.html</loc></url>
 <url><loc>/reference/gui_ui.html</loc></url>
+<url><loc>/reference/incorporate_compensation.html</loc></url>
 <url><loc>/reference/index.html</loc></url>
 <url><loc>/reference/launch_GUI.html</loc></url>
 <url><loc>/reference/logicle_trans_map.html</loc></url>

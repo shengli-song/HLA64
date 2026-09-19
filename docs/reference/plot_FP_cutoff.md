@@ -27,11 +27,11 @@ plot_FP_cutoff(dt_live, cutoff_df, FP_ncol)
 
   channel
 
-  :   Character names matching the FP channels.
+  : Character names matching the FP channels.
 
   cutoff
 
-  :   Numeric cutoff values for each channel.
+  : Numeric cutoff values for each channel.
 
 - FP_ncol:
 
