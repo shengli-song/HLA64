@@ -87,14 +87,17 @@ gui_server <- function(input, output, session) {
   # --------------------------
   get_volumes <- function() {
     sysname <- Sys.info()[["sysname"]]
+
     if (sysname == "Windows") {
-      vols <- system("wmic logicaldisk get name", intern = TRUE)
-      vols <- grep(":", vols, value = TRUE)
-      vols <- trimws(vols)
-      stats::setNames(paste0(vols, "/"), vols)
+      # Detect accessible drive letters without using wmic
+      vols <- paste0(LETTERS, ":/")
+      vols <- vols[dir.exists(vols)]
+
+      stats::setNames(vols, sub("/$", "", vols))
+
     } else if (sysname %in% c("Linux", "Darwin")) {
-      # Mac or Linux: use home directory and root
       c(Root = "/", Home = Sys.getenv("HOME"))
+
     } else {
       c(Home = Sys.getenv("HOME"))
     }
