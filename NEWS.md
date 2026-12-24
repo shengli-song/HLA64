@@ -1,3 +1,9 @@
+# HLA64 0.2.1
+
+- **Windows compatibility:** Fixed a GUI startup error on Windows
+  systems where the deprecated `wmic` utility is unavailable.
+  Available drives are now detected directly using native R functions.
+
 # HLA64 0.2.0
 
 This update expands compensation options, and improves binding-summary outputs.
